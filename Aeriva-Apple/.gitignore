@@ -1,7 +1,0 @@
-build/
-Payload/
-*.ipa
-*.xcodeproj/
-Info/
-prova/
-.DS_Store
