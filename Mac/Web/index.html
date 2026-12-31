@@ -1646,14 +1646,14 @@ const SND=(()=>{let ctx=null,out=null,mEnv=null,mf=null,mNg=null,mBp=null,wg=nul
 $('#muteBtn').onclick=()=>SND.toggle();
 
 /* ================= controls mapping ================= */
-const AXES=['lx','ly','rx','ry'],AXIS_NAME={lx:'Sinistro ↔',ly:'Sinistro ↕',rx:'Destro ↔',ry:'Destro ↕'};
+const AXES=['lx','ly','rx','ry'],AXIS_NAME={lx:'Sinistro ↔︎',ly:'Sinistro ↕︎',rx:'Destro ↔︎',ry:'Destro ↕︎'};
 const FN=['thr','yaw','pitch','roll'],FN_NAME={thr:'Gas',yaw:'Rotazione',pitch:'Avanti/indietro',roll:'Laterale'},FN_SHORT={thr:'Gas',yaw:'Rotazione',pitch:'Avanti',roll:'Lato'};
 const PRESETS={'1':{thr:'ry',yaw:'lx',pitch:'ly',roll:'rx'},'2':{thr:'ly',yaw:'lx',pitch:'ry',roll:'rx'},'3':{thr:'ry',yaw:'rx',pitch:'ly',roll:'lx'}};
 const settings={ctrl:String(store.get('ctrl','2')),custom:store.get('custom',{thr:{a:'ly',i:false},yaw:{a:'lx',i:false},pitch:{a:'ry',i:false},roll:{a:'rx',i:false}}),
   expo:store.get('expo',0.55),rollMode:store.get('rollMode','lateral'),sticks:store.get('sticks',1),grid:store.get('grid','thirds'),center:store.get('center','cross')};
 function mapping(){if(settings.ctrl==='custom')return settings.custom;const p=PRESETS[settings.ctrl]||PRESETS['2'];const o={};FN.forEach(f=>o[f]={a:p[f],i:false});return o;}
 function toSem(ph){const m=mapping(),o={};FN.forEach(f=>{const v=ph[m[f].a];o[f]=m[f].i?-v:v;});return o;}
-function stickLabel(side){const m=mapping();const out=[];['thr','pitch','yaw','roll'].forEach(f=>{if(m[f].a[0]===side)out.push((f==='roll'&&settings.rollMode==='bank'?'Virata':FN_SHORT[f])+(m[f].a[1]==='y'?' ↕':' ↔'));});return out.join(' · ')||'—';}
+function stickLabel(side){const m=mapping();const out=[];['thr','pitch','yaw','roll'].forEach(f=>{if(m[f].a[0]===side)out.push((f==='roll'&&settings.rollMode==='bank'?'Virata':FN_SHORT[f])+(m[f].a[1]==='y'?' ↕︎':' ↔︎'));});return out.join(' · ')||'—';}
 function applyCtrlUI(){$('#lblL').textContent=stickLabel('l');$('#lblR').textContent=stickLabel('r');
   $('#mapDesc').textContent='Sinistro: '+stickLabel('l')+'   ·   Destro: '+stickLabel('r');
   $('#customRows').hidden=settings.ctrl!=='custom';
@@ -1802,7 +1802,7 @@ $('#rcConnect').onclick=async()=>{const android=/Android/i.test(navigator.userAg
     else if(e&&e.name==='NetworkError')m='Il telefono non riesce ad aprire il radiocomando. Chiudi DJI Fly (anche in background), scollega e ricollega il cavo, poi riprova.';
     setRcStatus(m,'err');}};
 $('#rcCenter').onclick=()=>{if(RC.raw){RC.center={...RC.raw};setRcStatus('Centro ricalibrato: lascia gli stick fermi mentre lo fai.','ok');}};
-{const ax=$('#axes');const names=['Stick sinistro ↔','Stick sinistro ↕','Stick destro ↔','Stick destro ↕','Rotella gimbal'];
+{const ax=$('#axes');const names=['Stick sinistro ↔︎','Stick sinistro ↕︎','Stick destro ↔︎','Stick destro ↕︎','Rotella gimbal'];
  ax.innerHTML=names.map((n,i)=>`<span>${n}</span><div class="track"><i id="ax${i}"></i></div>`+(i<4?`<label><input type="checkbox" id="inv${i}" ${RC.inv[i]?'checked':''}> inverti</label>`:'<span></span>')).join('');
  for(let i=0;i<4;i++)$('#inv'+i).onchange=e=>{RC.inv[i]=e.target.checked;store.set('rcInv',RC.inv);};}
 function drawAxes(){if($('#rcPanel').hidden||!RC.raw)return;const v=RC.norm();[v.lx,v.ly,v.rx,v.ry,v.wheel].forEach((x,i)=>{const el=$('#ax'+i);el.style.left=(x<0?50+x*50:50)+'%';el.style.width=Math.abs(x*50)+'%';});
@@ -3055,12 +3055,13 @@ void main(){vec3 col=fx(uv0);float z=texture2D(depth,uv0).x;if(aoK>0.0){float s=
  col=aces(col*exposure);vec2 q=uv0-.5;col*=1.0-dot(q,q)*.28;col=pow(col,vec3(1.0/2.2));
  col+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.0;gl_FragColor=vec4(col,1.0);}`,
  {aoT:U(null),aoK:U(0),apx:U(new THREE.Vector2()),tex:U(null),depth:U(null),bloom:U(null),rays:U(null),invVP:U(new THREE.Matrix4()),prevVP:U(new THREE.Matrix4()),camP:U(new V3()),sunD:U(new V3()),sunC:U(new THREE.Color()),fogC:U(new THREE.Color()),px:U(new THREE.Vector2()),droneUv:U(new THREE.Vector2()),exposure:U(1),mb:U(0),vol:U(1),rayK:U(0.5),droneR:U(0),droneD:U(0),aspect:U(1),haze:U(0.001)});
-function makePost(){const s=renderer.getDrawingBufferSize(new THREE.Vector2());const W=s.x,H=s.y;if(POST&&POST.W===W&&POST.H===H)return;
+const SAFARI=/AppleWebKit/.test(navigator.userAgent)&&!/Chrom|Edg|Android/.test(navigator.userAgent);
+function makePost(){const s=renderer.getDrawingBufferSize(new THREE.Vector2());const W=s.x,H=s.y,ms=renderer.capabilities.isWebGL2&&quality>=2&&matchMedia('(pointer:fine)').matches&&(!SAFARI||!!window.__msProva);if(POST&&POST.W===W&&POST.H===H&&POST.ms===ms)return;
   if(POST)for(const t of[POST.scene,POST.b1,POST.b2,POST.rays,POST.ao])t.dispose();
   const gl2=renderer.capabilities.isWebGL2;const type=gl2?THREE.HalfFloatType:THREE.UnsignedByteType;
   const rt=(w,h)=>new THREE.WebGLRenderTarget(Math.max(1,w|0),Math.max(1,h|0),{type,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false});
-  const ms=gl2&&quality>=2&&matchMedia('(pointer:fine)').matches,sc=ms?new THREE.WebGLMultisampleRenderTarget(W,H,{type,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:true}):rt(W,H);if(ms)sc.samples=4;sc.depthBuffer=true;sc.depthTexture=new THREE.DepthTexture(W,H,THREE.UnsignedIntType);
-  POST={W,H,scene:sc,b1:rt(W/4,H/4),b2:rt(W/4,H/4),rays:rt(W/4,H/4),ao:rt(W/2,H/2),has:false};}
+  const sc=ms?new THREE.WebGLMultisampleRenderTarget(W,H,{type,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:true}):rt(W,H);if(ms)sc.samples=4;sc.depthBuffer=true;sc.depthTexture=new THREE.DepthTexture(W,H,THREE.UnsignedIntType);
+  POST={W,H,ms,scene:sc,b1:rt(W/4,H/4),b2:rt(W/4,H/4),rays:rt(W/4,H/4),ao:rt(W/2,H/2),has:false};}
 function pass(mat,target){quad.material=mat;renderer.setRenderTarget(target);renderer.render(postScene,postCam);}
 const vp=new THREE.Matrix4(),sunP=new V3(),dp=new V3();
 let EXPO=1;const dentroCasa=p=>Math.abs(p.x)<12.1&&Math.abs(p.z)<8.1&&p.y<PF+3.1;
@@ -3224,7 +3225,7 @@ function dressSky(){const sk=skyCols(M),night=FX.tod==='notte';skyU.top.value.co
       '#include <color_fragment>\n{vec2 q=vec2(atan(wp.z,wp.x)*140.0+wp.y*.02,wp.y*.035);float v=mn(q)*.55+mn(q*3.1)*.3+mn(q*9.0)*.15;diffuseColor.rgb*=.78+.44*v;}');};o.material.needsUpdate=true;});}
 
 renderStart();requestAnimationFrame(frame);
-const SERVER_ONLINE="";
+const SERVER_ONLINE="aeriva-neo.aeriva-drone.workers.dev";
 /* ================= MULTIGIOCATORE =================
    Stessa Wi-Fi: il programma per PC ospita la partita. Online: un server che inoltra i messaggi (cartella online/).
    Il linguaggio è lo stesso. La mappa la sceglie chi crea la partita; ognuno pilota il suo drone. */

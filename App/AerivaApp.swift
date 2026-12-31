@@ -137,6 +137,18 @@ final class Regista: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
             a.setView('fpv'); a.neoGo('dronie');
             await new Promise(r => setTimeout(r, 12000));
             const volo = a.S.auto, q = s => document.querySelector(s);
+            // Luce media della scena: se resta vicina a 0 lo schermo e' nero.
+            const luce = () => new Promise(r => requestAnimationFrame(() => {
+                const c = document.createElement('canvas'); c.width = c.height = 32;
+                const x = c.getContext('2d'); x.drawImage(a.renderer.domElement, 0, 0, 32, 32);
+                const d = x.getImageData(0, 0, 32, 32).data; let s = 0;
+                for (let i = 0; i < d.length; i += 4) s += d[i] + d[i + 1] + d[i + 2];
+                r(Math.round(s / 3072));
+            }));
+            const l1 = await luce(); window.__msProva = 1; await new Promise(r => setTimeout(r, 2500));
+            const l2 = await luce(); window.__msProva = 0; await new Promise(r => setTimeout(r, 1500));
+            window.webkit.messageHandlers.log.postMessage((l1 > 15 ? 'IMMAGINE OK' : 'ERRORE immagine nera') + ' luce ' + l1 + ' (multicampione ' + l2 + ')');
+            await new Promise(r => setTimeout(r, 4000));
             q('#reteB').click(); q('#reteLc').click();
             for (let i = 0; i < 40 && !a.RETE.on; i++) await new Promise(r => setTimeout(r, 250));
             const rete = a.RETE.on ? 'RETE OK' : 'ERRORE rete: ' + q('#reteS').textContent;

@@ -44,11 +44,14 @@ jobs:
           mkdir -p prova
           xcrun simctl launch --console-pty "$ID" com.aeriva.neo -prova > prova/registro.txt 2>&1 &
           sleep 15; xcrun simctl io "$ID" screenshot prova/1-avvio.png
-          for i in $(seq 60); do grep -qE 'MAPPA OK|ERRORE' prova/registro.txt && break; sleep 5; done
+          for i in $(seq 150); do grep -qE 'IMMAGINE|ERRORE' prova/registro.txt && break; sleep 2; done
+          xcrun simctl io "$ID" screenshot prova/1-volo.png
+          for i in $(seq 30); do grep -qE 'MAPPA OK' prova/registro.txt && break; sleep 2; done
           xcrun simctl io "$ID" screenshot prova/2-volo.png
           sh prova-rete.sh | tee -a prova/registro.txt
           cat prova/registro.txt
-          grep -q 'MAPPA OK' prova/registro.txt && ! grep -q 'ERRORE' prova/registro.txt
+          grep -E 'OK|ERRORE' prova/registro.txt | cut -c1-300 | while read -r r; do echo "::notice::$r"; done
+          grep -q 'MAPPA OK' prova/registro.txt && grep -q 'IMMAGINE OK' prova/registro.txt && ! grep -q 'ERRORE' prova/registro.txt
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -84,11 +87,14 @@ jobs:
         run: |
           mkdir -p prova
           build/mac/Build/Products/Release/Aeriva.app/Contents/MacOS/Aeriva -prova > prova/registro.txt 2>&1 &
-          for i in $(seq 60); do grep -qE 'MAPPA OK|ERRORE' prova/registro.txt && break; sleep 5; done
+          for i in $(seq 150); do grep -qE 'IMMAGINE|ERRORE' prova/registro.txt && break; sleep 2; done
+          screencapture -x prova/1-volo.png || true
+          for i in $(seq 30); do grep -qE 'MAPPA OK' prova/registro.txt && break; sleep 2; done
           screencapture -x prova/volo.png || true
           sh prova-rete.sh | tee -a prova/registro.txt
           cat prova/registro.txt
-          grep -q 'MAPPA OK' prova/registro.txt && ! grep -q 'ERRORE' prova/registro.txt
+          grep -E 'OK|ERRORE' prova/registro.txt | cut -c1-300 | while read -r r; do echo "::notice::$r"; done
+          grep -q 'MAPPA OK' prova/registro.txt && grep -q 'IMMAGINE OK' prova/registro.txt && ! grep -q 'ERRORE' prova/registro.txt
       - uses: actions/upload-artifact@v7
         if: always()
         with:
